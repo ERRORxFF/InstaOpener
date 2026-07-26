@@ -5,22 +5,17 @@ import android.content.Context
 object SessionStore {
 
     private const val PREFS = "insta_opener_sessions"
+    private const val KEY_SESSION_ID = "session_id"
 
-    fun loadSlot(context: Context, slot: Int): SessionAccount {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        val label = prefs.getString("label_$slot", "") ?: ""
-        val sessionId = prefs.getString("session_$slot", "") ?: ""
-        return SessionAccount(
-            label.ifBlank { "Account ${slot + 1}" },
-            sessionId
-        )
+    fun load(context: Context): String {
+        return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_SESSION_ID, "") ?: ""
     }
 
-    fun saveSlot(context: Context, slot: Int, account: SessionAccount) {
+    fun save(context: Context, sessionId: String) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
-            .putString("label_$slot", account.label)
-            .putString("session_$slot", account.sessionId)
+            .putString(KEY_SESSION_ID, sessionId)
             .apply()
     }
 }

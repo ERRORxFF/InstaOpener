@@ -82,38 +82,32 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <Button
-            android:id="@+id/btnAccount1"
+        <EditText
+            android:id="@+id/etSessionId"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="44dp"
             android:layout_weight="1"
-            android:layout_marginEnd="6dp"
+            android:layout_marginEnd="8dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:background="@drawable/bg_shortcut_chip"
+            android:hint="Enter SessionId"
             android:textColor="@color/text_primary"
-            android:textAllCaps="false"
+            android:textColorHint="@color/text_secondary"
             android:textSize="13sp"
-            android:text="Account 1" />
-
-        <Button
-            android:id="@+id/btnAccount2"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/bg_shortcut_chip"
-            android:textColor="@color/text_primary"
-            android:textAllCaps="false"
-            android:textSize="13sp"
-            android:text="Account 2" />
+            android:inputType="textPassword"
+            android:singleLine="true"
+            android:imeOptions="actionDone" />
 
         <ImageButton
-            android:id="@+id/btnEditAccounts"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:background="@android:color/transparent"
-            android:src="@android:drawable/ic_menu_edit"
+            android:id="@+id/btnLoginTick"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_gradient_button"
+            android:src="@android:drawable/checkbox_on_background"
             app:tint="@color/text_primary"
-            android:contentDescription="Edit accounts" />
+            android:contentDescription="Login" />
 
         <ImageButton
             android:id="@+id/btnLogout"

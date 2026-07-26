@@ -55,8 +55,8 @@ class MainActivity : AppCompatActivity() {
         settings.cacheMode = WebSettings.LOAD_DEFAULT
 
         settings.userAgentString =
-            "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 " +
-            "(KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 Instagram"
+            "Mozilla/5.0 (Linux; Android 15; Pixel 9 Pro) AppleWebKit/537.36 " +
+            "(KHTML, like Gecko) Chrome/128.0.0.0 Mobile Safari/537.36"
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
@@ -180,27 +180,24 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupAccountBar() {
-        refreshAccountButtons()
-        binding.btnAccount1.setOnClickListener { onAccountTapped(0) }
-        binding.btnAccount2.setOnClickListener { onAccountTapped(1) }
-        binding.btnEditAccounts.setOnClickListener { showManageSessionsDialog() }
+        binding.etSessionId.setText(SessionStore.load(this))
+
+        binding.btnLoginTick.setOnClickListener { attemptLogin() }
+        binding.etSessionId.setOnEditorActionListener { _, _, _ ->
+            attemptLogin()
+            true
+        }
         binding.btnLogout.setOnClickListener { logout() }
     }
 
-    private fun refreshAccountButtons() {
-        val acc1 = SessionStore.loadSlot(this, 0)
-        val acc2 = SessionStore.loadSlot(this, 1)
-        binding.btnAccount1.text = acc1.label
-        binding.btnAccount2.text = acc2.label
-    }
-
-    private fun onAccountTapped(slot: Int) {
-        val account = SessionStore.loadSlot(this, slot)
-        if (account.sessionId.isBlank()) {
-            showManageSessionsDialog()
-        } else {
-            loginWithSessionId(account.sessionId)
+    private fun attemptLogin() {
+        val sessionId = binding.etSessionId.text.toString().trim()
+        if (sessionId.isEmpty()) {
+            Toast.makeText(this, "Enter a sessionid first", Toast.LENGTH_SHORT).show()
+            return
         }
+        SessionStore.save(this, sessionId)
+        loginWithSessionId(sessionId)
     }
 
     private fun loginWithSessionId(sessionId: String) {
@@ -215,7 +212,7 @@ class MainActivity : AppCompatActivity() {
     private fun logout() {
         AlertDialog.Builder(this)
             .setTitle("Logout")
-            .setMessage("Sign out of the currently loaded account? (Your saved sessionid values stay saved.)")
+            .setMessage("Sign out of the currently loaded account?")
             .setPositiveButton("Logout") { _, _ ->
                 val cookieManager = CookieManager.getInstance()
                 cookieManager.removeAllCookies(null)
@@ -224,40 +221,6 @@ class MainActivity : AppCompatActivity() {
                 binding.webView.clearCache(true)
                 binding.webView.loadUrl(homeUrl)
                 Toast.makeText(this, "Logged out", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
-
-    private fun showManageSessionsDialog() {
-        val dialogView = LayoutInflater.from(this)
-            .inflate(R.layout.dialog_manage_sessions, null)
-
-        val etLabel1 = dialogView.findViewById<EditText>(R.id.etLabel1)
-        val etSession1 = dialogView.findViewById<EditText>(R.id.etSession1)
-        val etLabel2 = dialogView.findViewById<EditText>(R.id.etLabel2)
-        val etSession2 = dialogView.findViewById<EditText>(R.id.etSession2)
-
-        val acc1 = SessionStore.loadSlot(this, 0)
-        val acc2 = SessionStore.loadSlot(this, 1)
-        etLabel1.setText(acc1.label)
-        etSession1.setText(acc1.sessionId)
-        etLabel2.setText(acc2.label)
-        etSession2.setText(acc2.sessionId)
-
-        AlertDialog.Builder(this)
-            .setTitle("Manage accounts")
-            .setView(dialogView)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val label1 = etLabel1.text.toString().trim().ifBlank { "Account 1" }
-                val session1 = etSession1.text.toString().trim()
-                val label2 = etLabel2.text.toString().trim().ifBlank { "Account 2" }
-                val session2 = etSession2.text.toString().trim()
-
-                SessionStore.saveSlot(this, 0, SessionAccount(label1, session1))
-                SessionStore.saveSlot(this, 1, SessionAccount(label2, session2))
-                refreshAccountButtons()
-                Toast.makeText(this, "Accounts saved", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
