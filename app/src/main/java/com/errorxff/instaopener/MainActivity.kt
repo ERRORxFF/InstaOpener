@@ -19,20 +19,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import android.webkit.PermissionRequest
-import android.webkit.ValueCallback
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
-import android.webkit.PermissionRequest
-import android.webkit.ValueCallback
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -47,48 +33,6 @@ class MainActivity : AppCompatActivity() {
 
     private val homeUrl = "https://www.instagram.com/"
     private var backPressedOnce = false
-
-    private var filePathCallback: ValueCallback<Array<Uri>>? = null
-
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data
-        val results: Array<Uri>? = if (result.resultCode == RESULT_OK) {
-            when {
-                data?.clipData != null -> Array(data.clipData!!.itemCount) { i -> data.clipData!!.getItemAt(i).uri }
-                data?.data != null -> arrayOf(data.data!!)
-                else -> null
-            }
-        } else null
-        filePathCallback?.onReceiveValue(results)
-        filePathCallback = null
-    }
-
-    private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { }
-
-    private var filePathCallback: ValueCallback<Array<Uri>>? = null
-
-    private val fileChooserLauncher = registerForActivityResult(
-        ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val data = result.data
-        val results: Array<Uri>? = if (result.resultCode == RESULT_OK) {
-            when {
-                data?.clipData != null -> Array(data.clipData!!.itemCount) { i -> data.clipData!!.getItemAt(i).uri }
-                data?.data != null -> arrayOf(data.data!!)
-                else -> null
-            }
-        } else null
-        filePathCallback?.onReceiveValue(results)
-        filePathCallback = null
-    }
-
-    private val permissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { }
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
 
@@ -159,7 +103,6 @@ class MainActivity : AppCompatActivity() {
                 binding.progressBar.visibility =
                     if (newProgress in 1..99) android.view.View.VISIBLE else android.view.View.GONE
             }
-        
 
             override fun onShowFileChooser(
                 view: WebView?,
@@ -195,79 +138,7 @@ class MainActivity : AppCompatActivity() {
                     request.grant(request.resources)
                 }
             }
-
-
-            override fun onShowFileChooser(
-                view: WebView?,
-                callback: ValueCallback<Array<Uri>>?,
-                params: FileChooserParams?
-            ): Boolean {
-                filePathCallback?.onReceiveValue(null)
-                filePathCallback = callback
-                val intent = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                    type = "*/*"
-                }
-                intent.addCategory(Intent.CATEGORY_OPENABLE)
-                return try {
-                    fileChooserLauncher.launch(intent)
-                    true
-                } catch (e: Exception) {
-                    filePathCallback = null
-                    false
-                }
-            }
-
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                request ?: return
-                runOnUiThread {
-                    val needed = mutableListOf<String>()
-                    if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
-                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
-                    ) needed.add(Manifest.permission.CAMERA)
-                    if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
-                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
-                    ) needed.add(Manifest.permission.RECORD_AUDIO)
-                    if (needed.isNotEmpty()) permissionLauncher.launch(needed.toTypedArray())
-                    request.grant(request.resources)
-                }
-            }
-
-
-            override fun onShowFileChooser(
-                view: WebView?,
-                callback: ValueCallback<Array<Uri>>?,
-                params: FileChooserParams?
-            ): Boolean {
-                filePathCallback?.onReceiveValue(null)
-                filePathCallback = callback
-                val intent = params?.createIntent() ?: Intent(Intent.ACTION_GET_CONTENT).apply {
-                    type = "*/*"
-                }
-                intent.addCategory(Intent.CATEGORY_OPENABLE)
-                return try {
-                    fileChooserLauncher.launch(intent)
-                    true
-                } catch (e: Exception) {
-                    filePathCallback = null
-                    false
-                }
-            }
-
-            override fun onPermissionRequest(request: PermissionRequest?) {
-                request ?: return
-                runOnUiThread {
-                    val needed = mutableListOf<String>()
-                    if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
-                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
-                    ) needed.add(Manifest.permission.CAMERA)
-                    if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
-                        ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED
-                    ) needed.add(Manifest.permission.RECORD_AUDIO)
-                    if (needed.isNotEmpty()) permissionLauncher.launch(needed.toTypedArray())
-                    request.grant(request.resources)
-                }
-            }
-}
+        }
 
         webView.setDownloadListener { url, _, contentDisposition, mimeType, _ ->
             try {
