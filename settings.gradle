@@ -1,0 +1,2 @@
+rootProject.name = "InstaOpener"
+include ':app'

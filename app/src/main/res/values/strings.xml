@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Insta Opener</string>
+    <string name="add_shortcut">Add Shortcut</string>
+    <string name="shortcut_name">Name (e.g. Profile)</string>
+    <string name="shortcut_url">URL (e.g. https://instagram.com/yourname)</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="home">Home</string>
+    <string name="exit_confirm">Tap back again to exit</string>
+</resources>
